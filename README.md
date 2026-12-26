@@ -37,6 +37,18 @@ make qemu   # 无状态启动
 
 `make build-kernel` 在 `allnoconfig` 基础上合入 `scripts/kernel.config`，并检查每个配置项。
 内核内置 IPv4 和 IPv6，支持两个地址族的 nf_tables、连接跟踪和 NAT，保留内核与模块 BTF。
+内核保留 100 Hz 时钟节拍，启用 `CONFIG_HIGH_RES_TIMERS`，用于验证毫秒级等待。
+在客户机查看每个在线 CPU 的高精度定时器状态，值为 1 表示已启用。
+
+```bash
+awk '/^cpu:/{cpu=$2} /\.hres_active/{print cpu, $NF}' /proc/timer_list
+```
+
+需要低精度对照时，可在宿主机用同一镜像临时关闭高精度模式。
+
+```bash
+make qemu QEMU_APPEND='root=/dev/vda rw console=ttyAMA0 ip=dhcp highres=off'
+```
 
 ## Rootfs
 
