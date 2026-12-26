@@ -36,8 +36,7 @@ make qemu   # 无状态启动
 ## 内核配置
 
 `make build-kernel` 在 `allnoconfig` 基础上合入 `scripts/kernel.config`，并检查每个配置项。
-内核内置 IPv4 Netfilter、nf_tables、连接跟踪和 NAT，保留内核与模块 BTF。
-当前配置未启用 IPv6。
+内核内置 IPv4 和 IPv6，支持两个地址族的 nf_tables、连接跟踪和 NAT，保留内核与模块 BTF。
 
 ## Rootfs
 
@@ -46,6 +45,7 @@ Debian bookworm minbase 预装 `nftables`，无需启动防火墙服务即可在
 
 ```bash
 unshare --net sh -ec 'nft add table ip smoke && nft list table ip smoke'
+unshare --net sh -ec 'ip link set lo up && ping -6 -c 1 ::1 && nft add table ip6 smoke && nft list table ip6 smoke'
 ```
 
 ## 典型工作流
