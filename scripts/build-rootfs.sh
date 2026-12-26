@@ -43,7 +43,7 @@ readonly -a INSTALL_PACKAGES=(
     # system essentials
     systemd systemd-sysv dbus udev
     # network
-    openssh-server iproute2 iputils-ping net-tools
+    openssh-server iproute2 iputils-ping net-tools nftables
     # debug & trace arsenal
     strace tcpdump gdb-multiarch gdbserver
     # eBPF tooling

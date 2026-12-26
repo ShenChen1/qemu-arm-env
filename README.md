@@ -35,11 +35,18 @@ make qemu   # 无状态启动
 
 ## 内核配置
 
-基于 `defconfig`，通过 `scripts/kernel.config` 精剪（启用项 4768 → 579，**-88%**）
+`make build-kernel` 在 `allnoconfig` 基础上合入 `scripts/kernel.config`，并检查每个配置项。
+内核内置 IPv4 Netfilter、nf_tables、连接跟踪和 NAT，保留内核与模块 BTF。
+当前配置未启用 IPv6。
 
 ## Rootfs
 
-Debian bookworm minbase + 预装工具
+Debian bookworm minbase 预装 `nftables`，无需启动防火墙服务即可在客户机中检查规则。
+以下命令在独立网络命名空间创建临时表，命令退出后由内核清理。
+
+```bash
+unshare --net sh -ec 'nft add table ip smoke && nft list table ip smoke'
+```
 
 ## 典型工作流
 
