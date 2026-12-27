@@ -37,6 +37,7 @@ make qemu   # 无状态启动
 
 `make build-kernel` 在 `allnoconfig` 基础上合入 `scripts/kernel.config`，并检查每个配置项。
 内核内置 IPv4 和 IPv6，支持两个地址族的 nf_tables、连接跟踪和 NAT，保留内核与模块 BTF。
+内核也内置 veth 和 Linux 网桥，启动后可直接创建虚拟网卡对和二层网桥。
 内核保留 100 Hz 时钟节拍，启用 `CONFIG_HIGH_RES_TIMERS`，用于验证毫秒级等待。
 在客户机查看每个在线 CPU 的高精度定时器状态，值为 1 表示已启用。
 
@@ -58,6 +59,19 @@ Debian bookworm minbase 预装 `nftables`，无需启动防火墙服务即可在
 ```bash
 unshare --net sh -ec 'nft add table ip smoke && nft list table ip smoke'
 unshare --net sh -ec 'ip link set lo up && ping -6 -c 1 ::1 && nft add table ip6 smoke && nft list table ip6 smoke'
+```
+
+在客户机中验证 veth 和网桥时，可用以下命令将网卡对的一端接入 `br0`。
+输出应包含 `master br0`。命令退出后独立网络命名空间及其设备一起释放。
+
+```bash
+unshare --net sh -ec 'ip link add veth0 type veth peer name veth1
+ip link add br0 type bridge
+ip link set veth0 master br0
+ip link set br0 up
+ip link set veth0 up
+ip link set veth1 up
+bridge link show dev veth0 | grep "master br0"'
 ```
 
 ## 典型工作流
